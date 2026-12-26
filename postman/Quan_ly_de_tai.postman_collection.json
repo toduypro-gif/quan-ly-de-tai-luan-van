@@ -1,0 +1,2502 @@
+{
+  "info": {
+    "name": "Quản lý đề tài luận văn - Nhóm 2",
+    "description": "Bộ yêu cầu kiểm thử API theo phụ lục B. Điền biến matKhau (MAT_KHAU_MAU trong tệp .env) trước khi chạy.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Đăng nhập và mã 401",
+      "description": "Chạy cả bộ theo thứ tự từ trên xuống. Mỗi lần đăng nhập sẽ thay cookie của lần trước.",
+      "item": [
+        {
+          "name": "Chưa đăng nhập",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-02 Sai mật khẩu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.minhanh@demo.vn\",\n  \"matKhau\": \"sai-mat-khau\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập hv.minhanh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.minhanh@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh mục cho biểu mẫu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "const dm = pm.response.json();",
+                  "pm.collectionVariables.set('maDonVi', dm.donVi.find((d) => d.tenDonVi === 'Khoa Hồi sức tích cực').maDonVi);",
+                  "pm.collectionVariables.set('maGvhd', dm.gvhd.find((g) => g.hoTen === 'Lê Văn Hùng').maNguoiDung);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/danh-muc",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "danh-muc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-01 Danh sách đề tài của học viên",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Bước 1. Giấy đề nghị",
+      "description": "",
+      "item": [
+        {
+          "name": "TC-04 Lưu nháp thiếu mục",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('id', pm.response.json().deTai.maDeTai);",
+                  "pm.test('Trạng thái là NHAP', () => pm.expect(pm.response.json().deTai.giayDeNghi.trangThai).to.eql('NHAP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"khoaHoc\": \"Cao học K32\",\n  \"coSoDaoTao\": \"Trường Đại học Y mẫu A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-05 Gửi giấy thiếu mục",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/gui",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "gui"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-06 Lưu ngày kết thúc trước ngày bắt đầu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"khoaHoc\": \"Cao học K32\",\n  \"coSoDaoTao\": \"Trường Đại học Y mẫu A\",\n  \"tenDeTai\": \"Đề tài thử bằng Postman (dữ liệu giả)\",\n  \"mucTieu\": \"Mục tiêu một.\\nMục tiêu hai.\",\n  \"phuongPhap\": \"Mô tả cắt ngang.\",\n  \"doiTuong\": \"Trẻ em dưới 5 tuổi (dữ liệu giả).\",\n  \"ngayBatDau\": \"2027-01-10\",\n  \"ngayKetThuc\": \"2027-01-01\",\n  \"maDonVi\": {{maDonVi}},\n  \"maGvhd\": {{maGvhd}},\n  \"bvChuTri\": false,\n  \"nhomDeTai\": \"CAP_CO_SO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-06 Gửi, báo lỗi ngày",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/gui",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "gui"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lưu đủ mục",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"khoaHoc\": \"Cao học K32\",\n  \"coSoDaoTao\": \"Trường Đại học Y mẫu A\",\n  \"tenDeTai\": \"Đề tài thử bằng Postman (dữ liệu giả)\",\n  \"mucTieu\": \"Mục tiêu một.\\nMục tiêu hai.\",\n  \"phuongPhap\": \"Mô tả cắt ngang.\",\n  \"doiTuong\": \"Trẻ em dưới 5 tuổi (dữ liệu giả).\",\n  \"ngayBatDau\": \"2027-01-10\",\n  \"ngayKetThuc\": \"2027-10-30\",\n  \"maDonVi\": {{maDonVi}},\n  \"maGvhd\": {{maGvhd}},\n  \"bvChuTri\": false,\n  \"nhomDeTai\": \"CAP_CO_SO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-07 Gửi giấy hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CHO_GVHD', () => pm.expect(pm.response.json().deTai.giayDeNghi.trangThai).to.eql('CHO_GVHD'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/gui",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "gui"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-03 Học viên tự duyệt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CHAP_THUAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-14 Nộp hồ sơ đạo đức quá sớm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/nop",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "nop"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "deCuong",
+                  "type": "file",
+                  "src": "tep-mau/de-cuong-mau.pdf"
+                },
+                {
+                  "key": "minhChungDeCuong",
+                  "type": "file",
+                  "src": "tep-mau/minh-chung-de-cuong-mau.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập hv.hailong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.hailong@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-12 Xem đề tài của người khác",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập gvhd.hung",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gvhd.hung@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-09 Trả lại không có lý do",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"TRA_LAI\",\n  \"lyDo\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GVHD chấp thuận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CHO_DON_VI', () => pm.expect(pm.response.json().deTai.giayDeNghi.trangThai).to.eql('CHO_DON_VI'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CHAP_THUAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Duyệt lại lần nữa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CHAP_THUAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập tk.ha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tk.ha@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-19 Thông báo của trưởng Khoa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('maThongBao', pm.response.json().thongBao[0].maThongBao);",
+                  "pm.test('Có thông báo chưa đọc', () => pm.expect(pm.response.json().soChuaDoc).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/thong-bao",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "thong-bao"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đánh dấu đã đọc",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/thong-bao/{{maThongBao}}/da-doc",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "thong-bao",
+                "{{maThongBao}}",
+                "da-doc"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-10 Trưởng Khoa trả lại",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là TRA_LAI', () => pm.expect(pm.response.json().deTai.giayDeNghi.trangThai).to.eql('TRA_LAI'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"TRA_LAI\",\n  \"lyDo\": \"Cần nêu rõ cỡ mẫu.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập hv.minhanh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.minhanh@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-10 Gửi lại, quay về GVHD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CHO_GVHD', () => pm.expect(pm.response.json().deTai.giayDeNghi.trangThai).to.eql('CHO_GVHD'));",
+                  "pm.test('Số lần gửi là 2', () => pm.expect(pm.response.json().deTai.giayDeNghi.lanGui).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/gui",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "gui"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập gvhd.hung",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gvhd.hung@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-08 GVHD chấp thuận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CHAP_THUAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập tk.ha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tk.ha@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-08 Trưởng Khoa chấp thuận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CHAP_THUAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập bgd.dat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bgd.dat@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-08 Ban Giám đốc chấp thuận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CHO_TIEP_NHAN', () => pm.expect(pm.response.json().deTai.giayDeNghi.trangThai).to.eql('CHO_TIEP_NHAN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/xet-duyet",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "xet-duyet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CHAP_THUAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập qldt.thao",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qldt.thao@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-11 Tiếp nhận, cấp mã hồ sơ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Có mã hồ sơ', () => pm.expect(pm.response.json().deTai.maHoSo).to.match(/^HS-\\d{4}-\\d{3}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/tiep-nhan",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "tiep-nhan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập hv.minhanh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.minhanh@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-11 Sửa sau khi tiếp nhận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"khoaHoc\": \"Cao học K32\",\n  \"coSoDaoTao\": \"Trường Đại học Y mẫu A\",\n  \"tenDeTai\": \"Đề tài thử bằng Postman (dữ liệu giả)\",\n  \"mucTieu\": \"Mục tiêu một.\\nMục tiêu hai.\",\n  \"phuongPhap\": \"Mô tả cắt ngang.\",\n  \"doiTuong\": \"Trẻ em dưới 5 tuổi (dữ liệu giả).\",\n  \"ngayBatDau\": \"2027-01-10\",\n  \"ngayKetThuc\": \"2027-10-30\",\n  \"maDonVi\": {{maDonVi}},\n  \"maGvhd\": {{maGvhd}},\n  \"bvChuTri\": false,\n  \"nhomDeTai\": \"CAP_CO_SO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-13 Tải giấy đề nghị PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Là tệp PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai/{{id}}/giay-de-nghi",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai",
+                "{{id}}",
+                "giay-de-nghi"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bước 3. Hồ sơ đạo đức",
+      "description": "",
+      "item": [
+        {
+          "name": "TC-15 Nộp sai định dạng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/nop",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "nop"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "deCuong",
+                  "type": "file",
+                  "src": "tep-mau/khong-phai-pdf.txt"
+                },
+                {
+                  "key": "minhChungDeCuong",
+                  "type": "file",
+                  "src": "tep-mau/minh-chung-de-cuong-mau.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nộp hồ sơ đạo đức",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CHO_THU_KY', () => pm.expect(pm.response.json().hoSo.trangThai).to.eql('CHO_THU_KY'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/nop",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "nop"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "deCuong",
+                  "type": "file",
+                  "src": "tep-mau/de-cuong-mau.pdf"
+                },
+                {
+                  "key": "minhChungDeCuong",
+                  "type": "file",
+                  "src": "tep-mau/minh-chung-de-cuong-mau.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập tky.huong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tky.huong@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xem hồ sơ và tệp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('maTep', pm.response.json().tep[0].maTep);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mở tệp đã nộp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/tep/{{maTep}}",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "tep",
+                "{{maTep}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-16 Yêu cầu bổ sung",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CAN_BO_SUNG', () => pm.expect(pm.response.json().hoSo.trangThai).to.eql('CAN_BO_SUNG'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/kiem-tra",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "kiem-tra"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CAN_BO_SUNG\",\n  \"lyDo\": \"Thiếu trang ký tên.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập hv.minhanh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.minhanh@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Nộp lại",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/nop",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "nop"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "deCuong",
+                  "type": "file",
+                  "src": "tep-mau/de-cuong-mau.pdf"
+                },
+                {
+                  "key": "minhChungDeCuong",
+                  "type": "file",
+                  "src": "tep-mau/minh-chung-de-cuong-mau.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập tky.huong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tky.huong@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xác nhận đầy đủ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CHO_QUYET_DINH', () => pm.expect(pm.response.json().hoSo.trangThai).to.eql('CHO_QUYET_DINH'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/kiem-tra",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "kiem-tra"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"DAY_DU\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập hddd.bao",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hddd.bao@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-18 Từ chối không có lý do",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/quyet-dinh",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "quyet-dinh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"TU_CHOI\",\n  \"lyDo\": \"\",\n  \"ngayQuyetDinh\": \"2026-12-25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-17 Hội đồng chấp thuận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là DA_CHAP_THUAN', () => pm.expect(pm.response.json().hoSo.trangThai).to.eql('DA_CHAP_THUAN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/ho-so-dao-duc/{{id}}/quyet-dinh",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "ho-so-dao-duc",
+                "{{id}}",
+                "quyet-dinh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ketQua\": \"CHAP_THUAN\",\n  \"ngayQuyetDinh\": \"2026-12-25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Bước 6. Luận văn và lưu trữ",
+      "description": "",
+      "item": [
+        {
+          "name": "Đăng nhập hv.minhanh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.minhanh@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tìm đề tài mẫu đã bị từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idTuChoi', pm.response.json().deTai.find((dt) => dt.trangThai.hoSoDaoDuc === 'TU_CHOI').maDeTai);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/de-tai?loc=moBuoc3",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "de-tai"
+              ],
+              "query": [
+                {
+                  "key": "loc",
+                  "value": "moBuoc3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-20 Nộp luận văn khi bị từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{idTuChoi}}/nop",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{idTuChoi}}",
+                "nop"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "luanVan",
+                  "type": "file",
+                  "src": "tep-mau/luan-van-mau.pdf"
+                },
+                {
+                  "key": "minhChungLuanVan",
+                  "type": "file",
+                  "src": "tep-mau/minh-chung-luan-van-mau.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-21 Nộp luận văn hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là CHO_TIEP_NHAN', () => pm.expect(pm.response.json().luanVan.trangThai).to.eql('CHO_TIEP_NHAN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{id}}/nop",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{id}}",
+                "nop"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "luanVan",
+                  "type": "file",
+                  "src": "tep-mau/luan-van-mau.pdf"
+                },
+                {
+                  "key": "minhChungLuanVan",
+                  "type": "file",
+                  "src": "tep-mau/minh-chung-luan-van-mau.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập qldt.thao",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qldt.thao@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xem luận văn chờ nhận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{id}}",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-22 Tiếp nhận khi chưa đủ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{id}}/tiep-nhan",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{id}}",
+                "tiep-nhan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"daNhanTep\": true,\n  \"daNhanBanIn\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Trả lại luận văn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái là TRA_LAI', () => pm.expect(pm.response.json().luanVan.trangThai).to.eql('TRA_LAI'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{id}}/tra-lai",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{id}}",
+                "tra-lai"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lyDo\": \"Bản in thiếu phụ lục.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập hv.minhanh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hv.minhanh@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Nộp lại luận văn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{id}}/nop",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{id}}",
+                "nop"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "luanVan",
+                  "type": "file",
+                  "src": "tep-mau/luan-van-mau.pdf"
+                },
+                {
+                  "key": "minhChungLuanVan",
+                  "type": "file",
+                  "src": "tep-mau/minh-chung-luan-van-mau.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập qldt.thao",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-nhap",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-nhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qldt.thao@demo.vn\",\n  \"matKhau\": \"{{matKhau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-23 Tiếp nhận, lập giấy biên nhận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "const lv = pm.response.json().luanVan;",
+                  "pm.test('TC-24 Hạn lưu cộng 5 năm', () => pm.expect(Number(lv.hanLuu.slice(0, 4))).to.eql(Number(lv.ngayTiepNhan.slice(0, 4)) + 5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{id}}/tiep-nhan",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{id}}",
+                "tiep-nhan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"daNhanTep\": true,\n  \"daNhanBanIn\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tải giấy biên nhận PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luan-van/{{id}}/bien-nhan",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luan-van",
+                "{{id}}",
+                "bien-nhan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-25 Lọc hồ sơ hết hạn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Chỉ có hồ sơ hết hạn', () => pm.expect(pm.response.json().hoSo.every((hs) => hs.daHetHan)).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/luu-tru?hetHan=true",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "luu-tru"
+              ],
+              "query": [
+                {
+                  "key": "hetHan",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng xuất",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/dang-xuat",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "dang-xuat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sau khi đăng xuất",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả mã 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{diaChi}}/api/toi",
+              "host": [
+                "{{diaChi}}"
+              ],
+              "path": [
+                "api",
+                "toi"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "diaChi",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "matKhau",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "idTuChoi",
+      "value": ""
+    },
+    {
+      "key": "maDonVi",
+      "value": ""
+    },
+    {
+      "key": "maGvhd",
+      "value": ""
+    },
+    {
+      "key": "maTep",
+      "value": ""
+    },
+    {
+      "key": "maThongBao",
+      "value": ""
+    }
+  ]
+}
